@@ -1,7 +1,29 @@
 import { INodeProperties } from 'n8n-workflow';
 import { resourceLocatorModes } from '../parameters/shared-parameters';
-import { assertBulkSuccess } from '../utils/bulk';
-import { idListExpr, optionalExpr } from '../utils/expressions';
+import { bulkIdOperations } from '../utils/bulk';
+import { optionalExpr } from '../utils/expressions';
+
+const bulk = bulkIdOperations({
+	resource: 'tag',
+	bodyKey: 'ids',
+	field: { name: 'assetIds', displayName: 'Asset IDs', description: 'Comma-separated list of asset IDs' },
+	operations: {
+		tagAssets: {
+			name: 'Tag Assets',
+			action: 'Tag assets',
+			description: 'Apply this tag to one or more assets',
+			method: 'PUT',
+			url: '=/tags/{{$parameter["tagId"]}}/assets',
+		},
+		untagAssets: {
+			name: 'Untag Assets',
+			action: 'Untag assets',
+			description: 'Remove this tag from one or more assets',
+			method: 'DELETE',
+			url: '=/tags/{{$parameter["tagId"]}}/assets',
+		},
+	},
+});
 
 export const operations: INodeProperties[] = [
 	{
@@ -64,42 +86,8 @@ export const operations: INodeProperties[] = [
 					},
 				},
 			},
-			{
-				name: 'Tag Assets',
-				value: 'tagAssets',
-				action: 'Tag assets',
-				description: 'Apply this tag to one or more assets',
-				routing: {
-					request: {
-						method: 'PUT',
-						url: '=/tags/{{$parameter["tagId"]}}/assets',
-						body: {
-							ids: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
-			{
-				name: 'Untag Assets',
-				value: 'untagAssets',
-				action: 'Untag assets',
-				description: 'Remove this tag from one or more assets',
-				routing: {
-					request: {
-						method: 'DELETE',
-						url: '=/tags/{{$parameter["tagId"]}}/assets',
-						body: {
-							ids: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.tagAssets },
+			{ ...bulk.operations.untagAssets },
 		],
 		default: 'create',
 	},
@@ -136,13 +124,5 @@ export const operations: INodeProperties[] = [
 		displayOptions: { show: { resource: ['tag'], operation: ['get', 'delete', 'tagAssets', 'untagAssets'] } },
 	},
 
-	{
-		displayName: 'Asset IDs',
-		name: 'assetIds',
-		type: 'string',
-		default: '',
-		required: true,
-		description: 'Comma-separated list of asset IDs',
-		displayOptions: { show: { resource: ['tag'], operation: ['tagAssets', 'untagAssets'] } },
-	},
+	bulk.field,
 ];

@@ -1,7 +1,27 @@
 import { INodeProperties } from 'n8n-workflow';
 import { resourceLocatorModes } from '../parameters/shared-parameters';
-import { assertBulkSuccess } from '../utils/bulk';
+import { bulkIdOperations } from '../utils/bulk';
 import { clearableExpr, idListExpr, optionalExpr } from '../utils/expressions';
+
+const bulk = bulkIdOperations({
+	resource: 'album',
+	bodyKey: 'ids',
+	field: { name: 'assetIds', displayName: 'Asset IDs', description: 'Comma-separated list of asset IDs' },
+	operations: {
+		addAssets: {
+			name: 'Add Assets',
+			action: 'Add assets to an album',
+			method: 'PUT',
+			url: '=/albums/{{$parameter["albumId"]}}/assets',
+		},
+		removeAssets: {
+			name: 'Remove Assets',
+			action: 'Remove assets from an album',
+			method: 'DELETE',
+			url: '=/albums/{{$parameter["albumId"]}}/assets',
+		},
+	},
+});
 
 export const operations: INodeProperties[] = [
 	{
@@ -15,23 +35,7 @@ export const operations: INodeProperties[] = [
 			},
 		},
 		options: [
-			{
-				name: 'Add Assets',
-				value: 'addAssets',
-				action: 'Add assets to an album',
-				routing: {
-					request: {
-						method: 'PUT',
-						url: '=/albums/{{$parameter["albumId"]}}/assets',
-						body: {
-							ids: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.addAssets },
 			{
 				name: 'Add User',
 				value: 'addUser',
@@ -104,23 +108,7 @@ export const operations: INodeProperties[] = [
 					},
 				},
 			},
-			{
-				name: 'Remove Assets',
-				value: 'removeAssets',
-				action: 'Remove assets from an album',
-				routing: {
-					request: {
-						method: 'DELETE',
-						url: '=/albums/{{$parameter["albumId"]}}/assets',
-						body: {
-							ids: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.removeAssets },
 			{
 				name: 'Remove User',
 				value: 'removeUser',
@@ -296,15 +284,7 @@ export const operations: INodeProperties[] = [
 	},
 
 	// Add/Remove Assets
-	{
-		displayName: 'Asset IDs',
-		name: 'assetIds',
-		type: 'string',
-		default: '',
-		required: true,
-		description: 'Comma-separated list of asset IDs',
-		displayOptions: { show: { resource: ['album'], operation: ['addAssets', 'removeAssets'] } },
-	},
+	bulk.field,
 
 	// Add/Update User
 	{

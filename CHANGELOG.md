@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-22
+
+### Changed
+
+- Bulk ID operations (album Add/Remove Assets, tag Tag/Untag Assets, shared-link Add/Remove Assets, person Merge) are built by one module, `bulkIdOperations` in `utils/bulk.ts`, which always attaches the per-ID result check. No change to parameters, operations or requests: saved workflows behave the same.
+- A snapshot test of the full node description guards against unintended changes to what users see.
+- `GLOSSARY.md` names the domain terms used in the code.
+
 ## [0.2.1] - 2026-10-11
 
 ### Changed

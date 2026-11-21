@@ -131,19 +131,22 @@ describe('Search', () => {
 	});
 });
 
-describe('bulk operations', () => {
+// The Per-ID result check itself is guaranteed by `bulkIdOperations` (bulk.test.ts).
+// These cover what each Resource passes in: body key and ID field.
+describe('Bulk ID operations', () => {
 	it.each([
-		['album', 'addAssets'],
-		['album', 'removeAssets'],
-		['tag', 'tagAssets'],
-		['tag', 'untagAssets'],
-		['sharedLink', 'addAssets'],
-		['sharedLink', 'removeAssets'],
-		['person', 'merge'],
-	])('%s > %s checks per-ID results', (resource, operation) => {
-		const { routing } = resolveRequest({ resource, operation });
-		const postReceive = (routing.output?.postReceive ?? []) as Array<{ name?: string }>;
-		expect(postReceive.map((action) => action.name)).toContain('assertBulkSuccess');
+		['album', 'addAssets', 'albumId', 'ids', 'assetIds'],
+		['tag', 'untagAssets', 'tagId', 'ids', 'assetIds'],
+		['sharedLink', 'removeAssets', 'sharedLinkId', 'assetIds', 'assetIds'],
+		['person', 'merge', 'personId', 'ids', 'mergeIds'],
+	])('%s > %s sends %s IDs under "%s" from %s', (resource, operation, parentParam, bodyKey, field) => {
+		const { body } = resolveRequest({
+			resource,
+			operation,
+			[parentParam]: rl('parent-1'),
+			[field]: ' a1, b2 ,,c3',
+		});
+		expect(body).toEqual({ [bodyKey]: ['a1', 'b2', 'c3'] });
 	});
 });
 

@@ -1,7 +1,28 @@
 import { INodeProperties } from 'n8n-workflow';
 import { resourceLocatorModes } from '../parameters/shared-parameters';
-import { assertBulkSuccess } from '../utils/bulk';
-import { clearableExpr, dateTimeExpr, idListExpr, idListJs, optionalExpr } from '../utils/expressions';
+import { bulkIdOperations } from '../utils/bulk';
+import { clearableExpr, dateTimeExpr, idListJs, optionalExpr } from '../utils/expressions';
+
+const bulk = bulkIdOperations({
+	resource: 'sharedLink',
+	bodyKey: 'assetIds',
+	field: { name: 'assetIds', displayName: 'Asset IDs', description: 'Comma-separated list of asset IDs' },
+	operations: {
+		addAssets: {
+			name: 'Add Assets',
+			action: 'Add assets to a shared link',
+			description: 'Only valid for individual-asset shared links, not album shared links',
+			method: 'PUT',
+			url: '=/shared-links/{{$parameter["sharedLinkId"]}}/assets',
+		},
+		removeAssets: {
+			name: 'Remove Assets',
+			action: 'Remove assets from a shared link',
+			method: 'DELETE',
+			url: '=/shared-links/{{$parameter["sharedLinkId"]}}/assets',
+		},
+	},
+});
 
 export const operations: INodeProperties[] = [
 	{
@@ -15,24 +36,7 @@ export const operations: INodeProperties[] = [
 			},
 		},
 		options: [
-			{
-				name: 'Add Assets',
-				value: 'addAssets',
-				action: 'Add assets to a shared link',
-				description: 'Only valid for individual-asset shared links, not album shared links',
-				routing: {
-					request: {
-						method: 'PUT',
-						url: '=/shared-links/{{$parameter["sharedLinkId"]}}/assets',
-						body: {
-							assetIds: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.addAssets },
 			{
 				name: 'Create',
 				value: 'create',
@@ -92,23 +96,7 @@ export const operations: INodeProperties[] = [
 					},
 				},
 			},
-			{
-				name: 'Remove Assets',
-				value: 'removeAssets',
-				action: 'Remove assets from a shared link',
-				routing: {
-					request: {
-						method: 'DELETE',
-						url: '=/shared-links/{{$parameter["sharedLinkId"]}}/assets',
-						body: {
-							assetIds: idListExpr('assetIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.removeAssets },
 			{
 				name: 'Update',
 				value: 'update',
@@ -244,13 +232,5 @@ export const operations: INodeProperties[] = [
 	},
 
 	// Add/Remove Assets
-	{
-		displayName: 'Asset IDs',
-		name: 'assetIds',
-		type: 'string',
-		default: '',
-		required: true,
-		description: 'Comma-separated list of asset IDs',
-		displayOptions: { show: { resource: ['sharedLink'], operation: ['addAssets', 'removeAssets'] } },
-	},
+	bulk.field,
 ];

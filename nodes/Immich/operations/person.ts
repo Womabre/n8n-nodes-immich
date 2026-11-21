@@ -1,8 +1,27 @@
 import { INodeProperties } from 'n8n-workflow';
 import { resourceLocatorModes, returnAllAndLimit } from '../parameters/shared-parameters';
-import { assertBulkSuccess } from '../utils/bulk';
-import { dateExpr, idListExpr, optionalExpr } from '../utils/expressions';
+import { bulkIdOperations } from '../utils/bulk';
+import { dateExpr, optionalExpr } from '../utils/expressions';
 import { paginateByPage } from '../utils/pagination';
+
+const bulk = bulkIdOperations({
+	resource: 'person',
+	bodyKey: 'ids',
+	field: {
+		name: 'mergeIds',
+		displayName: 'Person IDs to Merge In',
+		description: 'Comma-separated list of duplicate person IDs to merge into Person ID',
+	},
+	operations: {
+		merge: {
+			name: 'Merge',
+			action: 'Merge people',
+			description: 'Merge one or more duplicate people into this person',
+			method: 'POST',
+			url: '=/people/{{$parameter["personId"]}}/merge',
+		},
+	},
+});
 
 export const operations: INodeProperties[] = [
 	{
@@ -73,24 +92,7 @@ export const operations: INodeProperties[] = [
 					},
 				},
 			},
-			{
-				name: 'Merge',
-				value: 'merge',
-				action: 'Merge people',
-				description: 'Merge one or more duplicate people into this person',
-				routing: {
-					request: {
-						method: 'POST',
-						url: '=/people/{{$parameter["personId"]}}/merge',
-						body: {
-							ids: idListExpr('mergeIds'),
-						},
-					},
-					output: {
-						postReceive: [assertBulkSuccess],
-					},
-				},
-			},
+			{ ...bulk.operations.merge },
 		],
 		default: 'getAll',
 	},
@@ -140,13 +142,5 @@ export const operations: INodeProperties[] = [
 		],
 	},
 
-	{
-		displayName: 'Person IDs to Merge In',
-		name: 'mergeIds',
-		type: 'string',
-		default: '',
-		required: true,
-		description: 'Comma-separated list of duplicate person IDs to merge into Person ID',
-		displayOptions: { show: { resource: ['person'], operation: ['merge'] } },
-	},
+	bulk.field,
 ];
