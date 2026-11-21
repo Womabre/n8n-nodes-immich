@@ -1,0 +1,2540 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`node description > matches the committed snapshot 1`] = `
+"{
+  "displayName": "Immich",
+  "name": "immich",
+  "usableAsTool": true,
+  "version": 1,
+  "group": [
+    "transform"
+  ],
+  "icon": {
+    "light": "file:Immich.svg",
+    "dark": "file:Immich.svg"
+  },
+  "subtitle": "={{$parameter[\\"operation\\"] + \\": \\" + $parameter[\\"resource\\"]}}",
+  "description": "Interact with a self-hosted Immich photo and video management server",
+  "defaults": {
+    "name": "Immich"
+  },
+  "inputs": [
+    "main"
+  ],
+  "outputs": [
+    "main"
+  ],
+  "credentials": [
+    {
+      "name": "immichApi",
+      "required": true
+    }
+  ],
+  "requestDefaults": {
+    "baseURL": "={{$credentials.host.replace(/[/]+$/, \\"\\")}}/api",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    }
+  },
+  "properties": [
+    {
+      "displayName": "Resource",
+      "name": "resource",
+      "type": "options",
+      "noDataExpression": true,
+      "options": [
+        {
+          "name": "Album",
+          "value": "album"
+        },
+        {
+          "name": "Asset",
+          "value": "asset"
+        },
+        {
+          "name": "Person",
+          "value": "person"
+        },
+        {
+          "name": "Search",
+          "value": "search"
+        },
+        {
+          "name": "Server",
+          "value": "server"
+        },
+        {
+          "name": "Shared Link",
+          "value": "sharedLink"
+        },
+        {
+          "name": "Tag",
+          "value": "tag"
+        },
+        {
+          "name": "User",
+          "value": "user"
+        }
+      ],
+      "default": "asset"
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Upload",
+          "value": "upload",
+          "action": "Upload an asset",
+          "description": "Upload a photo or video to Immich",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/assets"
+            },
+            "send": {
+              "preSend": [
+                "[Function prepareUploadFormData]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get an asset",
+          "description": "Retrieve asset info by ID",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/assets/{{$parameter[\\"assetId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "value": "update",
+          "action": "Update an asset",
+          "description": "Update the description, favorite, rating, visibility, date or location of an asset",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/assets/{{$parameter[\\"assetId\\"]}}",
+              "body": {
+                "description": "={{$parameter[\\"updateFields\\"][\\"description\\"]}}",
+                "isFavorite": "={{$parameter[\\"updateFields\\"][\\"isFavorite\\"]}}",
+                "rating": "={{$parameter[\\"updateFields\\"][\\"rating\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"rating\\"] === \\"unrated\\" ? null : Number($parameter[\\"updateFields\\"][\\"rating\\"])}}",
+                "visibility": "={{ $parameter[\\"updateFields\\"][\\"visibility\\"] === \\"\\" ? undefined : $parameter[\\"updateFields\\"][\\"visibility\\"] }}",
+                "dateTimeOriginal": "={{ $parameter[\\"updateFields\\"][\\"dateTimeOriginal\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"dateTimeOriginal\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"updateFields\\"][\\"dateTimeOriginal\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"updateFields\\"][\\"dateTimeOriginal\\"]), { zone: $now.zone }).toISO() : $parameter[\\"updateFields\\"][\\"dateTimeOriginal\\"] }}",
+                "latitude": "={{$parameter[\\"updateFields\\"][\\"latitude\\"]}}",
+                "longitude": "={{$parameter[\\"updateFields\\"][\\"longitude\\"]}}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "value": "delete",
+          "action": "Delete assets",
+          "description": "Move one or more assets to the trash, or delete them permanently with Force",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "/assets",
+              "body": {
+                "ids": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "force": "={{$parameter[\\"force\\"]}}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Download",
+          "value": "download",
+          "action": "Download an asset",
+          "description": "Download the original file for an asset",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/assets/{{$parameter[\\"assetId\\"]}}/original",
+              "returnFullResponse": true,
+              "encoding": "arraybuffer"
+            },
+            "output": {
+              "postReceive": [
+                "[Function processBinaryResponse]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "View",
+          "value": "view",
+          "action": "View an asset thumbnail",
+          "description": "Retrieve the thumbnail or preview image for an asset",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/assets/{{$parameter[\\"assetId\\"]}}/thumbnail",
+              "qs": {
+                "size": "={{$parameter[\\"size\\"]}}"
+              },
+              "returnFullResponse": true,
+              "encoding": "arraybuffer"
+            },
+            "output": {
+              "postReceive": [
+                "[Function processBinaryResponse]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Statistics",
+          "value": "getStatistics",
+          "action": "Get asset statistics",
+          "description": "Get counts of images/videos for the current user, optionally filtered",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/assets/statistics",
+              "qs": {
+                "isFavorite": "={{$parameter[\\"filters\\"][\\"isFavorite\\"]}}",
+                "isTrashed": "={{$parameter[\\"filters\\"][\\"isTrashed\\"]}}",
+                "visibility": "={{ $parameter[\\"filters\\"][\\"visibility\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"visibility\\"] }}"
+              }
+            }
+          }
+        }
+      ],
+      "default": "upload"
+    },
+    {
+      "displayName": "Input Binary Field",
+      "name": "binaryPropertyName",
+      "type": "string",
+      "default": "data",
+      "required": true,
+      "description": "Name of the input binary property containing the file to upload",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "File Created At",
+      "name": "fileCreatedAt",
+      "type": "dateTime",
+      "default": "={{$now.toISO()}}",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "File Modified At",
+      "name": "fileModifiedAt",
+      "type": "dateTime",
+      "default": "={{$now.toISO()}}",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Additional Fields",
+      "name": "additionalFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "upload"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Duration (Ms)",
+          "name": "duration",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "displayName": "Filename",
+          "name": "filename",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Is Favorite",
+          "name": "isFavorite",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Visibility",
+          "name": "visibility",
+          "type": "options",
+          "options": [
+            {
+              "name": "Archive",
+              "value": "archive"
+            },
+            {
+              "name": "Hidden",
+              "value": "hidden"
+            },
+            {
+              "name": "Locked",
+              "value": "locked"
+            },
+            {
+              "name": "Timeline",
+              "value": "timeline"
+            }
+          ],
+          "default": "timeline"
+        }
+      ]
+    },
+    {
+      "displayName": "Asset ID",
+      "name": "assetId",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "get",
+            "update",
+            "download",
+            "view"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Update Fields",
+      "name": "updateFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "update"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Date Time Original",
+          "name": "dateTimeOriginal",
+          "type": "dateTime",
+          "default": ""
+        },
+        {
+          "displayName": "Description",
+          "name": "description",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Is Favorite",
+          "name": "isFavorite",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Latitude",
+          "name": "latitude",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "displayName": "Longitude",
+          "name": "longitude",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "displayName": "Rating",
+          "name": "rating",
+          "type": "options",
+          "options": [
+            {
+              "name": "1 Star",
+              "value": 1
+            },
+            {
+              "name": "2 Stars",
+              "value": 2
+            },
+            {
+              "name": "3 Stars",
+              "value": 3
+            },
+            {
+              "name": "4 Stars",
+              "value": 4
+            },
+            {
+              "name": "5 Stars",
+              "value": 5
+            },
+            {
+              "name": "Rejected",
+              "value": -1
+            },
+            {
+              "name": "Unrated",
+              "value": "unrated"
+            }
+          ],
+          "default": 1,
+          "description": "Star rating, Rejected, or Unrated to clear the rating"
+        },
+        {
+          "displayName": "Visibility",
+          "name": "visibility",
+          "type": "options",
+          "options": [
+            {
+              "name": "Archive",
+              "value": "archive"
+            },
+            {
+              "name": "Hidden",
+              "value": "hidden"
+            },
+            {
+              "name": "Locked",
+              "value": "locked"
+            },
+            {
+              "name": "Timeline",
+              "value": "timeline"
+            }
+          ],
+          "default": "timeline"
+        }
+      ]
+    },
+    {
+      "displayName": "Asset IDs",
+      "name": "assetIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of asset IDs to delete",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "delete"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Force",
+      "name": "force",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to permanently delete immediately instead of moving to trash",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "delete"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Size",
+      "name": "size",
+      "type": "options",
+      "options": [
+        {
+          "name": "Thumbnail",
+          "value": "thumbnail"
+        },
+        {
+          "name": "Preview",
+          "value": "preview"
+        }
+      ],
+      "default": "thumbnail",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "view"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Filters",
+      "name": "filters",
+      "type": "collection",
+      "placeholder": "Add Filter",
+      "default": {},
+      "description": "Without filters, all assets are counted",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "asset"
+          ],
+          "operation": [
+            "getStatistics"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Is Favorite",
+          "name": "isFavorite",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to count only favorites (true) or only non-favorites (false)"
+        },
+        {
+          "displayName": "Is Trashed",
+          "name": "isTrashed",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to count only trashed assets (true) or only non-trashed ones (false)"
+        },
+        {
+          "displayName": "Visibility",
+          "name": "visibility",
+          "type": "options",
+          "options": [
+            {
+              "name": "Archive",
+              "value": "archive"
+            },
+            {
+              "name": "Hidden",
+              "value": "hidden"
+            },
+            {
+              "name": "Locked",
+              "value": "locked"
+            },
+            {
+              "name": "Timeline",
+              "value": "timeline"
+            }
+          ],
+          "default": "timeline"
+        }
+      ]
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Add Assets",
+          "value": "addAssets",
+          "action": "Add assets to an album",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}/assets",
+              "body": {
+                "ids": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add User",
+          "value": "addUser",
+          "action": "Add a user to an album",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}/users",
+              "body": {
+                "albumUsers": "={{[{ userId: $parameter[\\"userId\\"], role: $parameter[\\"role\\"] }]}}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Create",
+          "value": "create",
+          "action": "Create an album",
+          "description": "Create a new album, optionally seeded with assets",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/albums",
+              "body": {
+                "albumName": "={{$parameter[\\"albumName\\"]}}",
+                "description": "={{ $parameter[\\"additionalFields\\"][\\"description\\"] === \\"\\" ? undefined : $parameter[\\"additionalFields\\"][\\"description\\"] }}",
+                "assetIds": "={{ ($parameter[\\"additionalFields\\"][\\"assetIds\\"] === undefined || $parameter[\\"additionalFields\\"][\\"assetIds\\"] === null || $parameter[\\"additionalFields\\"][\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"additionalFields\\"][\\"assetIds\\"]) ? $parameter[\\"additionalFields\\"][\\"assetIds\\"] : String($parameter[\\"additionalFields\\"][\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "value": "delete",
+          "action": "Delete an album",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get an album",
+          "description": "Retrieve an album by ID",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get Many",
+          "value": "getAll",
+          "action": "Get many albums",
+          "description": "List albums, optionally filtered",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/albums",
+              "qs": {
+                "isShared": "={{$parameter[\\"filters\\"][\\"isShared\\"]}}",
+                "isOwned": "={{$parameter[\\"filters\\"][\\"isOwned\\"]}}",
+                "name": "={{ $parameter[\\"filters\\"][\\"name\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"name\\"] }}",
+                "assetId": "={{ $parameter[\\"filters\\"][\\"assetId\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"assetId\\"] }}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Assets",
+          "value": "removeAssets",
+          "action": "Remove assets from an album",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}/assets",
+              "body": {
+                "ids": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove User",
+          "value": "removeUser",
+          "action": "Remove a user from an album",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}/user/{{$parameter[\\"userId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "value": "update",
+          "action": "Update an album",
+          "description": "Update an album's name, description, thumbnail, or sort order",
+          "routing": {
+            "request": {
+              "method": "PATCH",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}",
+              "body": {
+                "albumName": "={{$parameter[\\"updateFields\\"][\\"albumName\\"] || undefined}}",
+                "description": "={{ $parameter[\\"updateFields\\"][\\"description\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"description\\"] === \\"\\" ? null : $parameter[\\"updateFields\\"][\\"description\\"] }}",
+                "albumThumbnailAssetId": "={{$parameter[\\"updateFields\\"][\\"albumThumbnailAssetId\\"] || undefined}}",
+                "isActivityEnabled": "={{$parameter[\\"updateFields\\"][\\"isActivityEnabled\\"]}}",
+                "order": "={{$parameter[\\"updateFields\\"][\\"order\\"] || undefined}}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Update User Role",
+          "value": "updateUserRole",
+          "action": "Update a user role on an album",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/albums/{{$parameter[\\"albumId\\"]}}/user/{{$parameter[\\"userId\\"]}}",
+              "body": {
+                "role": "={{$parameter[\\"role\\"]}}"
+              }
+            }
+          }
+        }
+      ],
+      "default": "create"
+    },
+    {
+      "displayName": "Album Name",
+      "name": "albumName",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Additional Fields",
+      "name": "additionalFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Description",
+          "name": "description",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Asset IDs",
+          "name": "assetIds",
+          "type": "string",
+          "default": "",
+          "description": "Comma-separated list of asset IDs to seed the album with"
+        }
+      ]
+    },
+    {
+      "displayName": "Album",
+      "name": "albumId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The album to use. Select one from the list, or provide the album ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchAlbums",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "get",
+            "update",
+            "delete",
+            "addAssets",
+            "removeAssets",
+            "addUser",
+            "updateUserRole",
+            "removeUser"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Filters",
+      "name": "filters",
+      "type": "collection",
+      "placeholder": "Add Filter",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "getAll"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Asset ID",
+          "name": "assetId",
+          "type": "string",
+          "default": "",
+          "description": "Only return albums containing this asset (Immich then ignores the other filters)"
+        },
+        {
+          "displayName": "Is Owned",
+          "name": "isOwned",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to return only albums you own (true) or only albums shared with you (false)"
+        },
+        {
+          "displayName": "Is Shared",
+          "name": "isShared",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to return only shared albums (true) or only unshared albums (false)"
+        },
+        {
+          "displayName": "Name",
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "description": "Only return albums with exactly this name"
+        }
+      ]
+    },
+    {
+      "displayName": "Update Fields",
+      "name": "updateFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "update"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Album Name",
+          "name": "albumName",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Album Thumbnail Asset ID",
+          "name": "albumThumbnailAssetId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Asset Order",
+          "name": "order",
+          "type": "options",
+          "options": [
+            {
+              "name": "Ascending",
+              "value": "asc"
+            },
+            {
+              "name": "Descending",
+              "value": "desc"
+            }
+          ],
+          "default": "desc"
+        },
+        {
+          "displayName": "Description",
+          "name": "description",
+          "type": "string",
+          "default": "",
+          "description": "Leave empty to remove the description"
+        },
+        {
+          "displayName": "Enable Activity Feed",
+          "name": "isActivityEnabled",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "displayName": "Asset IDs",
+      "name": "assetIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of asset IDs",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "addAssets",
+            "removeAssets"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "User",
+      "name": "userId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The user to use. Select one from the list, or provide the user ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchUsers",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "addUser",
+            "updateUserRole",
+            "removeUser"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Role",
+      "name": "role",
+      "type": "options",
+      "options": [
+        {
+          "name": "Editor",
+          "value": "editor"
+        },
+        {
+          "name": "Viewer",
+          "value": "viewer"
+        }
+      ],
+      "default": "viewer",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "album"
+          ],
+          "operation": [
+            "addUser",
+            "updateUserRole"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Search Metadata",
+          "value": "searchMetadata",
+          "action": "Search assets by metadata",
+          "description": "Find assets by structured metadata filters (favorites, album, people, tags, dates, camera…)",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/search/metadata",
+              "body": {
+                "albumIds": "={{ ($parameter[\\"filters\\"][\\"albumIds\\"] === undefined || $parameter[\\"filters\\"][\\"albumIds\\"] === null || $parameter[\\"filters\\"][\\"albumIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"albumIds\\"]) ? $parameter[\\"filters\\"][\\"albumIds\\"] : String($parameter[\\"filters\\"][\\"albumIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "personIds": "={{ ($parameter[\\"filters\\"][\\"personIds\\"] === undefined || $parameter[\\"filters\\"][\\"personIds\\"] === null || $parameter[\\"filters\\"][\\"personIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"personIds\\"]) ? $parameter[\\"filters\\"][\\"personIds\\"] : String($parameter[\\"filters\\"][\\"personIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "tagIds": "={{ ($parameter[\\"filters\\"][\\"tagIds\\"] === undefined || $parameter[\\"filters\\"][\\"tagIds\\"] === null || $parameter[\\"filters\\"][\\"tagIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"tagIds\\"]) ? $parameter[\\"filters\\"][\\"tagIds\\"] : String($parameter[\\"filters\\"][\\"tagIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "isFavorite": "={{$parameter[\\"filters\\"][\\"isFavorite\\"]}}",
+                "isNotInAlbum": "={{$parameter[\\"filters\\"][\\"isNotInAlbum\\"]}}",
+                "type": "={{ $parameter[\\"filters\\"][\\"type\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"type\\"] }}",
+                "city": "={{ $parameter[\\"filters\\"][\\"city\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"city\\"] }}",
+                "country": "={{ $parameter[\\"filters\\"][\\"country\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"country\\"] }}",
+                "make": "={{ $parameter[\\"filters\\"][\\"make\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"make\\"] }}",
+                "model": "={{ $parameter[\\"filters\\"][\\"model\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"model\\"] }}",
+                "takenAfter": "={{ $parameter[\\"filters\\"][\\"takenAfter\\"] === undefined ? undefined : $parameter[\\"filters\\"][\\"takenAfter\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenAfter\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenAfter\\"]), { zone: $now.zone }).toISO() : $parameter[\\"filters\\"][\\"takenAfter\\"] }}",
+                "takenBefore": "={{ $parameter[\\"filters\\"][\\"takenBefore\\"] === undefined ? undefined : $parameter[\\"filters\\"][\\"takenBefore\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenBefore\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenBefore\\"]), { zone: $now.zone }).toISO() : $parameter[\\"filters\\"][\\"takenBefore\\"] }}",
+                "withExif": "={{$parameter[\\"filters\\"][\\"withExif\\"]}}"
+              }
+            },
+            "operations": {
+              "pagination": "[Function anonymous]"
+            },
+            "output": {
+              "postReceive": [
+                {
+                  "type": "rootProperty",
+                  "properties": {
+                    "property": "assets.items"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Smart",
+          "value": "searchSmart",
+          "action": "Search assets by natural language",
+          "description": "CLIP-powered natural-language / visual-similarity search",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/search/smart",
+              "body": {
+                "query": "={{$parameter[\\"query\\"]}}",
+                "albumIds": "={{ ($parameter[\\"filters\\"][\\"albumIds\\"] === undefined || $parameter[\\"filters\\"][\\"albumIds\\"] === null || $parameter[\\"filters\\"][\\"albumIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"albumIds\\"]) ? $parameter[\\"filters\\"][\\"albumIds\\"] : String($parameter[\\"filters\\"][\\"albumIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "personIds": "={{ ($parameter[\\"filters\\"][\\"personIds\\"] === undefined || $parameter[\\"filters\\"][\\"personIds\\"] === null || $parameter[\\"filters\\"][\\"personIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"personIds\\"]) ? $parameter[\\"filters\\"][\\"personIds\\"] : String($parameter[\\"filters\\"][\\"personIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "tagIds": "={{ ($parameter[\\"filters\\"][\\"tagIds\\"] === undefined || $parameter[\\"filters\\"][\\"tagIds\\"] === null || $parameter[\\"filters\\"][\\"tagIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"filters\\"][\\"tagIds\\"]) ? $parameter[\\"filters\\"][\\"tagIds\\"] : String($parameter[\\"filters\\"][\\"tagIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}",
+                "isFavorite": "={{$parameter[\\"filters\\"][\\"isFavorite\\"]}}",
+                "isNotInAlbum": "={{$parameter[\\"filters\\"][\\"isNotInAlbum\\"]}}",
+                "type": "={{ $parameter[\\"filters\\"][\\"type\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"type\\"] }}",
+                "city": "={{ $parameter[\\"filters\\"][\\"city\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"city\\"] }}",
+                "country": "={{ $parameter[\\"filters\\"][\\"country\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"country\\"] }}",
+                "make": "={{ $parameter[\\"filters\\"][\\"make\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"make\\"] }}",
+                "model": "={{ $parameter[\\"filters\\"][\\"model\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"model\\"] }}",
+                "takenAfter": "={{ $parameter[\\"filters\\"][\\"takenAfter\\"] === undefined ? undefined : $parameter[\\"filters\\"][\\"takenAfter\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenAfter\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenAfter\\"]), { zone: $now.zone }).toISO() : $parameter[\\"filters\\"][\\"takenAfter\\"] }}",
+                "takenBefore": "={{ $parameter[\\"filters\\"][\\"takenBefore\\"] === undefined ? undefined : $parameter[\\"filters\\"][\\"takenBefore\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenBefore\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"filters\\"][\\"takenBefore\\"]), { zone: $now.zone }).toISO() : $parameter[\\"filters\\"][\\"takenBefore\\"] }}",
+                "withExif": "={{$parameter[\\"filters\\"][\\"withExif\\"]}}"
+              }
+            },
+            "operations": {
+              "pagination": "[Function anonymous]"
+            },
+            "output": {
+              "postReceive": [
+                {
+                  "type": "rootProperty",
+                  "properties": {
+                    "property": "assets.items"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Suggestions",
+          "value": "getSuggestions",
+          "action": "Get search suggestions",
+          "description": "Get known values for a metadata facet (city, camera make, etc.) to help build a search",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/search/suggestions",
+              "qs": {
+                "type": "={{$parameter[\\"suggestionType\\"]}}"
+              }
+            }
+          }
+        }
+      ],
+      "default": "searchMetadata"
+    },
+    {
+      "displayName": "Query",
+      "name": "query",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Natural language description of what to find, e.g. \\"a dog on a beach\\"",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ],
+          "operation": [
+            "searchSmart"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Return All",
+      "name": "returnAll",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to return all results or only up to a given limit",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ],
+          "operation": [
+            "searchMetadata",
+            "searchSmart"
+          ]
+        }
+      },
+      "routing": {
+        "send": {
+          "paginate": "={{ $value }}"
+        }
+      }
+    },
+    {
+      "displayName": "Limit",
+      "name": "limit",
+      "type": "number",
+      "typeOptions": {
+        "minValue": 1,
+        "maxValue": 1000
+      },
+      "default": 50,
+      "description": "Max number of results to return",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ],
+          "operation": [
+            "searchMetadata",
+            "searchSmart"
+          ],
+          "returnAll": [
+            false
+          ]
+        }
+      },
+      "routing": {
+        "send": {
+          "type": "body",
+          "property": "size",
+          "value": "={{ $value }}"
+        },
+        "output": {
+          "maxResults": "={{ $value }}"
+        }
+      }
+    },
+    {
+      "displayName": "Filters",
+      "name": "filters",
+      "type": "collection",
+      "placeholder": "Add Filter",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ],
+          "operation": [
+            "searchMetadata",
+            "searchSmart"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Album IDs",
+          "name": "albumIds",
+          "type": "string",
+          "default": "",
+          "description": "Comma-separated album IDs"
+        },
+        {
+          "displayName": "Is Favorite",
+          "name": "isFavorite",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Is Not In Album",
+          "name": "isNotInAlbum",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Type",
+          "name": "type",
+          "type": "options",
+          "options": [
+            {
+              "name": "Any",
+              "value": ""
+            },
+            {
+              "name": "Audio",
+              "value": "AUDIO"
+            },
+            {
+              "name": "Image",
+              "value": "IMAGE"
+            },
+            {
+              "name": "Other",
+              "value": "OTHER"
+            },
+            {
+              "name": "Video",
+              "value": "VIDEO"
+            }
+          ],
+          "default": ""
+        },
+        {
+          "displayName": "Person IDs",
+          "name": "personIds",
+          "type": "string",
+          "default": "",
+          "description": "Comma-separated person IDs"
+        },
+        {
+          "displayName": "Tag IDs",
+          "name": "tagIds",
+          "type": "string",
+          "default": "",
+          "description": "Comma-separated tag IDs"
+        },
+        {
+          "displayName": "City",
+          "name": "city",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Country",
+          "name": "country",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Make",
+          "name": "make",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Model",
+          "name": "model",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Taken After",
+          "name": "takenAfter",
+          "type": "dateTime",
+          "default": ""
+        },
+        {
+          "displayName": "Taken Before",
+          "name": "takenBefore",
+          "type": "dateTime",
+          "default": ""
+        },
+        {
+          "displayName": "Include EXIF",
+          "name": "withExif",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "displayName": "Suggestion Type",
+      "name": "suggestionType",
+      "type": "options",
+      "options": [
+        {
+          "name": "Camera Lens Model",
+          "value": "camera-lens-model"
+        },
+        {
+          "name": "Camera Make",
+          "value": "camera-make"
+        },
+        {
+          "name": "Camera Model",
+          "value": "camera-model"
+        },
+        {
+          "name": "City",
+          "value": "city"
+        },
+        {
+          "name": "Country",
+          "value": "country"
+        },
+        {
+          "name": "State",
+          "value": "state"
+        }
+      ],
+      "default": "city",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "search"
+          ],
+          "operation": [
+            "getSuggestions"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Get Many",
+          "value": "getAll",
+          "action": "Get many people",
+          "description": "List the people (recognized faces) in your library",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/people",
+              "qs": {
+                "withHidden": "={{$parameter[\\"filters\\"][\\"withHidden\\"]}}"
+              }
+            },
+            "operations": {
+              "pagination": "[Function anonymous]"
+            },
+            "output": {
+              "postReceive": [
+                {
+                  "type": "rootProperty",
+                  "properties": {
+                    "property": "people"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get a person",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/people/{{$parameter[\\"personId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "value": "update",
+          "action": "Update a person",
+          "description": "Rename, favorite, hide, or set the birth date for a person",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/people/{{$parameter[\\"personId\\"]}}",
+              "body": {
+                "name": "={{ $parameter[\\"updateFields\\"][\\"name\\"] === \\"\\" ? undefined : $parameter[\\"updateFields\\"][\\"name\\"] }}",
+                "isFavorite": "={{$parameter[\\"updateFields\\"][\\"isFavorite\\"]}}",
+                "isHidden": "={{$parameter[\\"updateFields\\"][\\"isHidden\\"]}}",
+                "birthDate": "={{ $parameter[\\"updateFields\\"][\\"birthDate\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"birthDate\\"] === \\"\\" ? null : String($parameter[\\"updateFields\\"][\\"birthDate\\"]).slice(0, 10) }}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Merge",
+          "value": "merge",
+          "action": "Merge people",
+          "description": "Merge one or more duplicate people into this person",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "=/people/{{$parameter[\\"personId\\"]}}/merge",
+              "body": {
+                "ids": "={{ ($parameter[\\"mergeIds\\"] === undefined || $parameter[\\"mergeIds\\"] === null || $parameter[\\"mergeIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"mergeIds\\"]) ? $parameter[\\"mergeIds\\"] : String($parameter[\\"mergeIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        }
+      ],
+      "default": "getAll"
+    },
+    {
+      "displayName": "Return All",
+      "name": "returnAll",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to return all results or only up to a given limit",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "getAll"
+          ]
+        }
+      },
+      "routing": {
+        "send": {
+          "paginate": "={{ $value }}"
+        }
+      }
+    },
+    {
+      "displayName": "Limit",
+      "name": "limit",
+      "type": "number",
+      "typeOptions": {
+        "minValue": 1,
+        "maxValue": 1000
+      },
+      "default": 50,
+      "description": "Max number of results to return",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "getAll"
+          ],
+          "returnAll": [
+            false
+          ]
+        }
+      },
+      "routing": {
+        "send": {
+          "type": "query",
+          "property": "size",
+          "value": "={{ $value }}"
+        },
+        "output": {
+          "maxResults": "={{ $value }}"
+        }
+      }
+    },
+    {
+      "displayName": "Filters",
+      "name": "filters",
+      "type": "collection",
+      "placeholder": "Add Filter",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "getAll"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Include Hidden",
+          "name": "withHidden",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "displayName": "Person",
+      "name": "personId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The person to use. Select one from the list, or provide the person ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchPeople",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "get",
+            "update",
+            "merge"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Update Fields",
+      "name": "updateFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "update"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Name",
+          "name": "name",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Is Favorite",
+          "name": "isFavorite",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Is Hidden",
+          "name": "isHidden",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Birth Date",
+          "name": "birthDate",
+          "type": "dateTime",
+          "default": "",
+          "description": "Only the date is used. Leave empty to remove the birth date."
+        }
+      ]
+    },
+    {
+      "displayName": "Person IDs to Merge In",
+      "name": "mergeIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of duplicate person IDs to merge into Person ID",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "person"
+          ],
+          "operation": [
+            "merge"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "tag"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Create",
+          "value": "create",
+          "action": "Create a tag",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/tags",
+              "body": {
+                "name": "={{$parameter[\\"name\\"]}}",
+                "color": "={{ $parameter[\\"additionalFields\\"][\\"color\\"] === \\"\\" ? undefined : $parameter[\\"additionalFields\\"][\\"color\\"] }}",
+                "parentId": "={{ $parameter[\\"additionalFields\\"][\\"parentId\\"] === \\"\\" ? undefined : $parameter[\\"additionalFields\\"][\\"parentId\\"] }}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "value": "delete",
+          "action": "Delete a tag",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/tags/{{$parameter[\\"tagId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get a tag",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/tags/{{$parameter[\\"tagId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get Many",
+          "value": "getAll",
+          "action": "Get many tags",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/tags"
+            }
+          }
+        },
+        {
+          "name": "Tag Assets",
+          "value": "tagAssets",
+          "action": "Tag assets",
+          "description": "Apply this tag to one or more assets",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/tags/{{$parameter[\\"tagId\\"]}}/assets",
+              "body": {
+                "ids": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Untag Assets",
+          "value": "untagAssets",
+          "action": "Untag assets",
+          "description": "Remove this tag from one or more assets",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/tags/{{$parameter[\\"tagId\\"]}}/assets",
+              "body": {
+                "ids": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        }
+      ],
+      "default": "create"
+    },
+    {
+      "displayName": "Name",
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "tag"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Additional Fields",
+      "name": "additionalFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "tag"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Color",
+          "name": "color",
+          "type": "color",
+          "default": ""
+        },
+        {
+          "displayName": "Parent Tag ID",
+          "name": "parentId",
+          "type": "string",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "displayName": "Tag",
+      "name": "tagId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The tag to use. Select one from the list, or provide the tag ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchTags",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "tag"
+          ],
+          "operation": [
+            "get",
+            "delete",
+            "tagAssets",
+            "untagAssets"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Asset IDs",
+      "name": "assetIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of asset IDs",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "tag"
+          ],
+          "operation": [
+            "tagAssets",
+            "untagAssets"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Add Assets",
+          "value": "addAssets",
+          "action": "Add assets to a shared link",
+          "description": "Only valid for individual-asset shared links, not album shared links",
+          "routing": {
+            "request": {
+              "method": "PUT",
+              "url": "=/shared-links/{{$parameter[\\"sharedLinkId\\"]}}/assets",
+              "body": {
+                "assetIds": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create",
+          "value": "create",
+          "action": "Create a shared link",
+          "description": "Share either an album or a list of individual assets via a public link",
+          "routing": {
+            "request": {
+              "method": "POST",
+              "url": "/shared-links",
+              "body": {
+                "type": "={{$parameter[\\"linkType\\"]}}",
+                "albumId": "={{$parameter[\\"linkType\\"] === \\"ALBUM\\" ? $parameter[\\"albumId\\"] : undefined}}",
+                "assetIds": "={{$parameter[\\"linkType\\"] === \\"INDIVIDUAL\\" ? ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) : undefined}}",
+                "description": "={{ $parameter[\\"additionalFields\\"][\\"description\\"] === \\"\\" ? undefined : $parameter[\\"additionalFields\\"][\\"description\\"] }}",
+                "password": "={{ $parameter[\\"additionalFields\\"][\\"password\\"] === \\"\\" ? undefined : $parameter[\\"additionalFields\\"][\\"password\\"] }}",
+                "expiresAt": "={{ $parameter[\\"additionalFields\\"][\\"expiresAt\\"] === undefined ? undefined : $parameter[\\"additionalFields\\"][\\"expiresAt\\"] === \\"\\" ? undefined : DateTime.fromISO(String($parameter[\\"additionalFields\\"][\\"expiresAt\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"additionalFields\\"][\\"expiresAt\\"]), { zone: $now.zone }).toISO() : $parameter[\\"additionalFields\\"][\\"expiresAt\\"] }}",
+                "allowDownload": "={{$parameter[\\"additionalFields\\"][\\"allowDownload\\"]}}",
+                "allowUpload": "={{$parameter[\\"additionalFields\\"][\\"allowUpload\\"]}}",
+                "showMetadata": "={{$parameter[\\"additionalFields\\"][\\"showMetadata\\"]}}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "value": "delete",
+          "action": "Delete a shared link",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/shared-links/{{$parameter[\\"sharedLinkId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get a shared link",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/shared-links/{{$parameter[\\"sharedLinkId\\"]}}"
+            }
+          }
+        },
+        {
+          "name": "Get Many",
+          "value": "getAll",
+          "action": "Get many shared links",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/shared-links",
+              "qs": {
+                "albumId": "={{ $parameter[\\"filters\\"][\\"albumId\\"] === \\"\\" ? undefined : $parameter[\\"filters\\"][\\"albumId\\"] }}"
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Assets",
+          "value": "removeAssets",
+          "action": "Remove assets from a shared link",
+          "routing": {
+            "request": {
+              "method": "DELETE",
+              "url": "=/shared-links/{{$parameter[\\"sharedLinkId\\"]}}/assets",
+              "body": {
+                "assetIds": "={{ ($parameter[\\"assetIds\\"] === undefined || $parameter[\\"assetIds\\"] === null || $parameter[\\"assetIds\\"] === \\"\\" ? undefined : (Array.isArray($parameter[\\"assetIds\\"]) ? $parameter[\\"assetIds\\"] : String($parameter[\\"assetIds\\"]).split(\\",\\")).map(id => String(id).trim()).filter(id => id)) }}"
+              }
+            },
+            "output": {
+              "postReceive": [
+                "[Function assertBulkSuccess]"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "value": "update",
+          "action": "Update a shared link",
+          "routing": {
+            "request": {
+              "method": "PATCH",
+              "url": "=/shared-links/{{$parameter[\\"sharedLinkId\\"]}}",
+              "body": {
+                "description": "={{ $parameter[\\"updateFields\\"][\\"description\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"description\\"] === \\"\\" ? null : $parameter[\\"updateFields\\"][\\"description\\"] }}",
+                "password": "={{ $parameter[\\"updateFields\\"][\\"password\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"password\\"] === \\"\\" ? null : $parameter[\\"updateFields\\"][\\"password\\"] }}",
+                "expiresAt": "={{ $parameter[\\"updateFields\\"][\\"expiresAt\\"] === undefined ? undefined : $parameter[\\"updateFields\\"][\\"expiresAt\\"] === \\"\\" ? null : DateTime.fromISO(String($parameter[\\"updateFields\\"][\\"expiresAt\\"]), { zone: $now.zone }).isValid ? DateTime.fromISO(String($parameter[\\"updateFields\\"][\\"expiresAt\\"]), { zone: $now.zone }).toISO() : $parameter[\\"updateFields\\"][\\"expiresAt\\"] }}",
+                "allowDownload": "={{$parameter[\\"updateFields\\"][\\"allowDownload\\"]}}",
+                "allowUpload": "={{$parameter[\\"updateFields\\"][\\"allowUpload\\"]}}",
+                "showMetadata": "={{$parameter[\\"updateFields\\"][\\"showMetadata\\"]}}"
+              }
+            }
+          }
+        }
+      ],
+      "default": "create"
+    },
+    {
+      "displayName": "Link Type",
+      "name": "linkType",
+      "type": "options",
+      "options": [
+        {
+          "name": "Album",
+          "value": "ALBUM"
+        },
+        {
+          "name": "Individual Assets",
+          "value": "INDIVIDUAL"
+        }
+      ],
+      "default": "ALBUM",
+      "required": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Album",
+      "name": "albumId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The album to use. Select one from the list, or provide the album ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchAlbums",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "create"
+          ],
+          "linkType": [
+            "ALBUM"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Asset IDs",
+      "name": "assetIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of asset IDs",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "create"
+          ],
+          "linkType": [
+            "INDIVIDUAL"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Additional Fields",
+      "name": "additionalFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "create"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Allow Download",
+          "name": "allowDownload",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "displayName": "Allow Upload",
+          "name": "allowUpload",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Description",
+          "name": "description",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "displayName": "Expires At",
+          "name": "expiresAt",
+          "type": "dateTime",
+          "default": ""
+        },
+        {
+          "displayName": "Password",
+          "name": "password",
+          "type": "string",
+          "typeOptions": {
+            "password": true
+          },
+          "default": ""
+        },
+        {
+          "displayName": "Show Metadata",
+          "name": "showMetadata",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "displayName": "Filters",
+      "name": "filters",
+      "type": "collection",
+      "placeholder": "Add Filter",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "getAll"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Album ID",
+          "name": "albumId",
+          "type": "string",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "displayName": "Shared Link",
+      "name": "sharedLinkId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The shared link to use. Select one from the list, or provide the shared link ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchSharedLinks",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "get",
+            "update",
+            "delete",
+            "addAssets",
+            "removeAssets"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Update Fields",
+      "name": "updateFields",
+      "type": "collection",
+      "placeholder": "Add Field",
+      "default": {},
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "update"
+          ]
+        }
+      },
+      "options": [
+        {
+          "displayName": "Allow Download",
+          "name": "allowDownload",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "displayName": "Allow Upload",
+          "name": "allowUpload",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "displayName": "Description",
+          "name": "description",
+          "type": "string",
+          "default": "",
+          "description": "Leave empty to remove the description"
+        },
+        {
+          "displayName": "Expires At",
+          "name": "expiresAt",
+          "type": "dateTime",
+          "default": "",
+          "description": "Leave empty to make the link never expire"
+        },
+        {
+          "displayName": "Password",
+          "name": "password",
+          "type": "string",
+          "typeOptions": {
+            "password": true
+          },
+          "default": "",
+          "description": "Leave empty to remove the password"
+        },
+        {
+          "displayName": "Show Metadata",
+          "name": "showMetadata",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "displayName": "Asset IDs",
+      "name": "assetIds",
+      "type": "string",
+      "default": "",
+      "required": true,
+      "description": "Comma-separated list of asset IDs",
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "sharedLink"
+          ],
+          "operation": [
+            "addAssets",
+            "removeAssets"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "user"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Get Many",
+          "value": "getAll",
+          "action": "Get many users",
+          "description": "Search/list users on the server (useful for album/shared-link sharing)",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/users"
+            }
+          }
+        },
+        {
+          "name": "Get Me",
+          "value": "getMe",
+          "action": "Get my user",
+          "description": "Get the user profile for the authenticated API key",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/users/me"
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "value": "get",
+          "action": "Get a user",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "=/users/{{$parameter[\\"userId\\"]}}"
+            }
+          }
+        }
+      ],
+      "default": "getMe"
+    },
+    {
+      "displayName": "User",
+      "name": "userId",
+      "type": "resourceLocator",
+      "default": {
+        "mode": "list",
+        "value": ""
+      },
+      "required": true,
+      "description": "The user to use. Select one from the list, or provide the user ID directly.",
+      "modes": [
+        {
+          "displayName": "From List",
+          "name": "list",
+          "type": "list",
+          "typeOptions": {
+            "searchListMethod": "searchUsers",
+            "searchable": true
+          }
+        },
+        {
+          "displayName": "By ID",
+          "name": "id",
+          "type": "string",
+          "placeholder": "e.g. 5c9d8f3a-2b1e-4c7a-9f4d-1a2b3c4d5e6f",
+          "validation": [
+            {
+              "type": "regex",
+              "properties": {
+                "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "errorMessage": "Enter a valid UUID"
+              }
+            }
+          ]
+        }
+      ],
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "user"
+          ],
+          "operation": [
+            "get"
+          ]
+        }
+      }
+    },
+    {
+      "displayName": "Operation",
+      "name": "operation",
+      "type": "options",
+      "noDataExpression": true,
+      "displayOptions": {
+        "show": {
+          "resource": [
+            "server"
+          ]
+        }
+      },
+      "options": [
+        {
+          "name": "Get About Info",
+          "value": "getAboutInfo",
+          "action": "Get server about info",
+          "description": "Get build/version/repository metadata about the server",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/server/about"
+            }
+          }
+        },
+        {
+          "name": "Get Statistics",
+          "value": "getStatistics",
+          "action": "Get server statistics",
+          "description": "Get server-wide usage counts (admin-scoped data included when the API key allows it)",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/server/statistics"
+            }
+          }
+        },
+        {
+          "name": "Get Storage",
+          "value": "getStorage",
+          "action": "Get server storage info",
+          "description": "Get disk usage for the server storage",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/server/storage"
+            }
+          }
+        },
+        {
+          "name": "Get Version",
+          "value": "getVersion",
+          "action": "Get server version",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/server/version"
+            }
+          }
+        },
+        {
+          "name": "Ping",
+          "value": "ping",
+          "action": "Ping the server",
+          "description": "Health check — confirms the server is reachable",
+          "routing": {
+            "request": {
+              "method": "GET",
+              "url": "/server/ping"
+            }
+          }
+        }
+      ],
+      "default": "ping"
+    }
+  ]
+}"
+`;
